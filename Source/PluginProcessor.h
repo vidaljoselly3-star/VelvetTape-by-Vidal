@@ -39,6 +39,7 @@ public:
     void applyPreset (int index);
     int getCurrentPreset() const noexcept { return currentPreset.load(); }
     vt::VelvetTapeDSP& getDSP() noexcept { return dsp; }
+    bool isHostPlaying() const noexcept { return hostPlaying.load(); }
 
     juce::AudioProcessorValueTreeState apvts;
 
@@ -50,6 +51,7 @@ private:
     vt::VelvetTapeDSP dsp;
     std::atomic<int> currentPreset { 0 };
     std::atomic<int> reportedLatency { -1 };
+    std::atomic<bool> hostPlaying { false };
 
     std::atomic<float> *pDrive = nullptr, *pBias = nullptr, *pWow = nullptr, *pLow = nullptr, *pHigh = nullptr,
                        *pMix = nullptr, *pSpeed = nullptr, *pHead = nullptr, *pHq = nullptr, *pAuto = nullptr,

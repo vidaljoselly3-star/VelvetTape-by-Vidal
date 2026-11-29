@@ -817,7 +817,9 @@ void VelvetTapeAudioProcessorEditor::timerCallback()
     // carretes: 15 IPS ~ 95 grados/s, 30 IPS ~ 190 grados/s, con inestabilidad de wow & flutter
     speedCur += ((is30 ? 1.0f : 0.0f) - speedCur) * juce::jmin (1.0f, dt * 3.0f);
     const float wv = 1.0f + wowAmt * (0.35f * std::sin (tAnim * 7.0f) + 0.15f * std::sin (tAnim * 23.0f + 1.0f));
-    const float dps = (95.0f + 95.0f * speedCur) * wv;
+    runCur += ((proc.isHostPlaying() ? 1.0f : 0.0f) - runCur) * juce::jmin (1.0f, dt * 2.5f);   // arranque/frenado suave
+    if (runCur < 0.002f) runCur = 0.0f;
+    const float dps = (95.0f + 95.0f * speedCur) * wv * runCur;
     rotL = std::fmod (rotL - juce::degreesToRadians (dps * dt), juce::MathConstants<float>::twoPi);
     rotR = std::fmod (rotR - juce::degreesToRadians (dps * dt * 1.2f), juce::MathConstants<float>::twoPi);
 

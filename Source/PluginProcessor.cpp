@@ -130,6 +130,16 @@ void VelvetTapeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     dsp.setParams (readParams(), false);
     dsp.process (buffer.getWritePointer (0), buffer.getWritePointer (1), n);
 
+    // Los carretes solo giran con el transporte en marcha (si el host no informa, se usa la señal)
+    bool playing = false, known = false;
+    if (auto* ph = getPlayHead())
+        if (auto pos = ph->getPosition())
+        {
+            playing = pos->getIsPlaying();
+            known = true;
+        }
+    hostPlaying = known ? playing : (dsp.peakIn.load() > 0.0005f);
+
     if (dsp.getLatency() != reportedLatency.load())
         triggerAsyncUpdate();
 }

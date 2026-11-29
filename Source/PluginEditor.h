@@ -89,7 +89,7 @@ private:
 
     // estado de animación
     double lastMs = 0.0;
-    float rotL = 0.0f, rotR = 0.0f, speedCur = 0.0f, tAnim = 0.0f;
+    float rotL = 0.0f, rotR = 0.0f, speedCur = 0.0f, runCur = 0.0f, tAnim = 0.0f;
     float vuPos[2] = { 0.0f, 0.0f }, vuVel[2] = { 0.0f, 0.0f }, vuAngle[2] = { -48.0f, -48.0f };
     float lampAlpha[2] = { 0.0f, 0.0f };
     juce::String rd[4];
