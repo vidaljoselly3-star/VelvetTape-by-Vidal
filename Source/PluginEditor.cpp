@@ -1,7 +1,7 @@
 #include "PluginEditor.h"
 
 using juce::Colour;
-using juce::Colours;
+namespace Colours = juce::Colours;
 
 namespace
 {
@@ -17,6 +17,12 @@ const KnobSpec kKnobs[6] = {
     { "low",   "LOW TRIM",       160.0f, 404.0f, 58.0f },
     { "high",  "HIGH TRIM",      240.0f, 404.0f, 58.0f }
 };
+
+
+juce::ColourGradient grad (Colour c1, float x1, float y1, Colour c2, float x2, float y2, bool radial)
+{
+    return juce::ColourGradient (c1, juce::Point<float> (x1, y1), c2, juce::Point<float> (x2, y2), radial);
+}
 
 //==============================================================================
 juce::Font makeFont (float h, bool bold = false, float kern = 0.0f, bool mono = false, const char* name = nullptr)
@@ -74,7 +80,7 @@ juce::Path fanPath (float aDeg, float r1, float r2, float inner, float outer)
 
 juce::ColourGradient chromeGrad (float y0, float y1)
 {
-    juce::ColourGradient cg (Colour (0xfff7f7f7), 0.0f, y0, Colour (0xff6c6c6c), 0.0f, y1, false);
+    juce::ColourGradient cg = grad (Colour (0xfff7f7f7), 0.0f, y0, Colour (0xff6c6c6c), 0.0f, y1, false);
     cg.addColour (0.35, Colour (0xffa9a9a9));
     cg.addColour (0.55, Colour (0xffdcdcdc));
     return cg;
@@ -82,7 +88,7 @@ juce::ColourGradient chromeGrad (float y0, float y1)
 
 void drawScrew (juce::Graphics& g, float x, float y)
 {
-    juce::ColourGradient cg (Colours::white, x + 3.0f, y + 2.5f, Colour (0xff7d7769), x + 9.0f, y + 8.0f, true);
+    juce::ColourGradient cg = grad (Colours::white, x + 3.0f, y + 2.5f, Colour (0xff7d7769), x + 9.0f, y + 8.0f, true);
     cg.addColour (0.55, Colour (0xffb9b4a6));
     g.setColour (Colours::black.withAlpha (0.35f));
     g.fillEllipse (x, y + 1.0f, 9.0f, 9.0f);
@@ -95,7 +101,7 @@ void drawScrew (juce::Graphics& g, float x, float y)
 
 void paintMetal (juce::Graphics& g, juce::Rectangle<int> r)
 {
-    juce::ColourGradient base (Colour (0xffede8da), 0.0f, (float) r.getY(), Colour (0xffe4dece), 0.0f, (float) r.getBottom(), false);
+    juce::ColourGradient base = grad (Colour (0xffede8da), 0.0f, (float) r.getY(), Colour (0xffe4dece), 0.0f, (float) r.getBottom(), false);
     base.addColour (0.55, Colour (0xffd6d0bf));
     g.setGradientFill (base);
     g.fillRect (r);
@@ -118,7 +124,7 @@ void paintMetal (juce::Graphics& g, juce::Rectangle<int> r)
     }
 
     // brillo diagonal
-    juce::ColourGradient sheen (Colours::transparentWhite, 0.30f * (float) r.getWidth(), 0.0f,
+    juce::ColourGradient sheen = grad (Colours::transparentWhite, 0.30f * (float) r.getWidth(), 0.0f,
                                 Colours::transparentWhite, 0.64f * (float) r.getWidth(), 0.0f, false);
     sheen.addColour (0.53, Colours::white.withAlpha (0.33f));
     g.setGradientFill (sheen);
@@ -136,7 +142,7 @@ void renderReel (juce::Image& img, int rp, int seed)
 
     // rollo de cinta magnética (visible a través de los recortes)
     {
-        juce::ColourGradient pk (Colour (0xff241810), 0.0f, 0.0f, Colour (0xff5a4333), frp, 0.0f, true);
+        juce::ColourGradient pk = grad (Colour (0xff241810), 0.0f, 0.0f, Colour (0xff5a4333), frp, 0.0f, true);
         pk.addColour (0.8, Colour (0xff3b2a1e));
         g.setGradientFill (pk);
         g.fillEllipse (-frp, -frp, 2.0f * frp, 2.0f * frp);
@@ -161,7 +167,7 @@ void renderReel (juce::Image& img, int rp, int seed)
     flange.addPath (cuts);
 
     {
-        juce::ColourGradient al (Colour (0xfff1f1ed), -29.4f, -39.2f, Colour (0xff8b8b86), 146.6f, -39.2f, true);
+        juce::ColourGradient al = grad (Colour (0xfff1f1ed), -29.4f, -39.2f, Colour (0xff8b8b86), 146.6f, -39.2f, true);
         al.addColour (0.5, Colour (0xffc3c3be));
         g.setGradientFill (al);
         g.fillPath (flange);
@@ -185,7 +191,7 @@ void renderReel (juce::Image& img, int rp, int seed)
 
     // hub NAB
     {
-        juce::ColourGradient hb (Colour (0xff8a8a86), -11.0f, -13.0f, Colour (0xff1e1e1c), 40.0f, -13.0f, true);
+        juce::ColourGradient hb = grad (Colour (0xff8a8a86), -11.0f, -13.0f, Colour (0xff1e1e1c), 40.0f, -13.0f, true);
         hb.addColour (0.6, Colour (0xff4a4a47));
         g.setGradientFill (hb);
         g.fillEllipse (-33.0f, -33.0f, 66.0f, 66.0f);
@@ -194,7 +200,7 @@ void renderReel (juce::Image& img, int rp, int seed)
         g.setColour (Colours::white.withAlpha (0.28f));
         g.drawEllipse (-27.0f, -27.0f, 54.0f, 54.0f, 1.2f);
 
-        juce::ColourGradient al2 (Colour (0xfff1f1ed), -7.0f, -9.0f, Colour (0xff8b8b86), 38.0f, -9.0f, true);
+        juce::ColourGradient al2 = grad (Colour (0xfff1f1ed), -7.0f, -9.0f, Colour (0xff8b8b86), 38.0f, -9.0f, true);
         al2.addColour (0.5, Colour (0xffc3c3be));
         g.setGradientFill (al2);
         g.fillEllipse (-21.0f, -21.0f, 42.0f, 42.0f);
@@ -243,7 +249,7 @@ void renderReelOverlay (juce::Image& img)
     juce::Graphics g (img);
     g.addTransform (juce::AffineTransform::translation (100.0f, 100.0f).scaled (2.0f));
 
-    juce::ColourGradient bv (Colours::white, -68.0f, -68.0f, Colour (0xff3c3c3a), 68.0f, 68.0f, false);
+    juce::ColourGradient bv = grad (Colours::white, -68.0f, -68.0f, Colour (0xff3c3c3a), 68.0f, 68.0f, false);
     bv.addColour (0.5, Colour (0xffa8a8a4));
     g.setGradientFill (bv);
     g.drawEllipse (-97.0f, -97.0f, 194.0f, 194.0f, 3.5f);
@@ -258,7 +264,7 @@ void renderReelOverlay (juce::Image& img)
             wedges.lineTo (polar (96.0f, a0 + 36.0f * (float) i / 8.0f));
         wedges.closeSubPath();
     }
-    juce::ColourGradient wg (Colours::white.withAlpha (0.0f), 0.0f, 0.0f, Colours::white.withAlpha (0.24f), 98.0f, 0.0f, true);
+    juce::ColourGradient wg = grad (Colours::white.withAlpha (0.0f), 0.0f, 0.0f, Colours::white.withAlpha (0.24f), 98.0f, 0.0f, true);
     g.setGradientFill (wg);
     g.fillPath (wedges);
 }
@@ -275,7 +281,7 @@ void renderVUFace (juce::Image& img, const juce::String& label)
     auto Y = [&] (float r, float a) { return cy - r * std::cos (a); };
 
     // bisel metálico oscuro
-    g.setGradientFill (juce::ColourGradient (Colour (0xff454545), 0.0f, 0.0f, Colour (0xff0b0b0b), 0.0f, 104.0f, false));
+    g.setGradientFill (grad (Colour (0xff454545), 0.0f, 0.0f, Colour (0xff0b0b0b), 0.0f, 104.0f, false));
     g.fillRoundedRectangle (0.0f, 0.0f, 188.0f, 104.0f, 9.0f);
     g.setColour (Colour (0xff888888).withAlpha (0.4f));
     g.drawRoundedRectangle (1.0f, 1.0f, 186.0f, 102.0f, 8.0f, 1.0f);
@@ -286,11 +292,11 @@ void renderVUFace (juce::Image& img, const juce::String& label)
     g.saveState();
     g.reduceClipRegion (face, juce::AffineTransform());
     {
-        juce::ColourGradient vf (Colour (0xfffff2bf), 94.0f, 99.0f, Colour (0xffc98a35), 94.0f + 178.0f, 99.0f, true);
+        juce::ColourGradient vf = grad (Colour (0xfffff2bf), 94.0f, 99.0f, Colour (0xffc98a35), 94.0f + 178.0f, 99.0f, true);
         vf.addColour (0.55, Colour (0xfff1c56d));
         g.setGradientFill (vf);
         g.fillRect (5.0f, 5.0f, 178.0f, 94.0f);
-        juce::ColourGradient vv (Colours::transparentBlack, 94.0f, 99.0f, Colours::black.withAlpha (0.38f), 94.0f + 178.0f, 99.0f, true);
+        juce::ColourGradient vv = grad (Colours::transparentBlack, 94.0f, 99.0f, Colours::black.withAlpha (0.38f), 94.0f + 178.0f, 99.0f, true);
         vv.addColour (0.7, Colours::transparentBlack);
         g.setGradientFill (vv);
         g.fillRect (5.0f, 5.0f, 178.0f, 94.0f);
@@ -354,14 +360,14 @@ void renderVUOverlay (juce::Image& img)
     glass.lineTo (183.0f, 32.0f);
     glass.quadraticTo (94.0f, 54.0f, 5.0f, 40.0f);
     glass.closeSubPath();
-    g.setGradientFill (juce::ColourGradient (Colours::white.withAlpha (0.40f), 0.0f, 5.0f, Colours::white.withAlpha (0.0f), 0.0f, 52.0f, false));
+    g.setGradientFill (grad (Colours::white.withAlpha (0.40f), 0.0f, 5.0f, Colours::white.withAlpha (0.0f), 0.0f, 52.0f, false));
     g.fillPath (glass);
     g.restoreState();
 
     g.setColour (Colour (0xff14110d));
     g.fillRect (5.0f, 90.0f, 178.0f, 9.0f);
 
-    juce::ColourGradient kb (Colour (0xff6e6a63), 90.0f, 93.0f, Colour (0xff121110), 120.0f, 93.0f, true);
+    juce::ColourGradient kb = grad (Colour (0xff6e6a63), 90.0f, 93.0f, Colour (0xff121110), 120.0f, 93.0f, true);
     kb.addColour (0.45, Colour (0xff2b2926));
     g.setGradientFill (kb);
     g.fillEllipse (85.0f, 89.0f, 18.0f, 18.0f);
@@ -413,7 +419,7 @@ void VelvetLNF::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h,
     }
 
     // cuerpo táctil
-    juce::ColourGradient kb (Colour (0xff6e6a63), c.x - 6.0f * u, c.y - 8.0f * u, Colour (0xff121110), c.x + 24.0f * u, c.y - 8.0f * u, true);
+    juce::ColourGradient kb = grad (Colour (0xff6e6a63), c.x - 6.0f * u, c.y - 8.0f * u, Colour (0xff121110), c.x + 24.0f * u, c.y - 8.0f * u, true);
     kb.addColour (0.45, Colour (0xff2b2926));
     g.setGradientFill (kb);
     g.fillEllipse (c.x - 20.0f * u, c.y - 20.0f * u, 40.0f * u, 40.0f * u);
@@ -464,9 +470,9 @@ void PillButton::paintButton (juce::Graphics& g, bool, bool down)
     g.fillRoundedRectangle (r.translated (0.0f, down ? 1.0f : 2.0f), rad);
 
     if (on)
-        g.setGradientFill (juce::ColourGradient (kOrange2, 0.0f, r.getY(), kOrange, 0.0f, r.getBottom(), false));
+        g.setGradientFill (grad (kOrange2, 0.0f, r.getY(), kOrange, 0.0f, r.getBottom(), false));
     else
-        g.setGradientFill (juce::ColourGradient (Colour (0xfffbf8ee), 0.0f, r.getY(), Colour (0xffe2dccb), 0.0f, r.getBottom(), false));
+        g.setGradientFill (grad (Colour (0xfffbf8ee), 0.0f, r.getY(), Colour (0xffe2dccb), 0.0f, r.getBottom(), false));
     g.fillRoundedRectangle (r, rad);
     g.setColour (on ? Colours::white.withAlpha (0.35f) : Colour (0xffbdb5a2));
     g.drawRoundedRectangle (r, rad, 1.0f);
@@ -603,7 +609,7 @@ void VelvetTapeAudioProcessorEditor::buildBackground()
         for (int x = 0; x < kW; x += 4)
             g.fillRect ((float) x + 0.5f, (float) y + 0.5f, 1.4f, 1.4f);
     {
-        juce::ColourGradient vg (Colours::transparentBlack, 410.0f, 235.0f, Colours::black.withAlpha (0.6f), 410.0f + 480.0f, 235.0f, true);
+        juce::ColourGradient vg = grad (Colours::transparentBlack, 410.0f, 235.0f, Colours::black.withAlpha (0.6f), 410.0f + 480.0f, 235.0f, true);
         vg.addColour (0.55, Colours::transparentBlack);
         g.setGradientFill (vg);
         g.fillRect (0, 132, kW, 206);
@@ -627,7 +633,7 @@ void VelvetTapeAudioProcessorEditor::buildBackground()
     {
         g.setColour (Colours::black.withAlpha (0.30f));
         g.fillEllipse (rx - 13.0f + 2.0f, 306.0f - 13.0f + 5.0f, 26.0f, 26.0f);
-        juce::ColourGradient rl (Colours::white, rx - 4.5f, 300.5f, Colour (0xff4f4f4f), rx + 19.0f, 300.5f, true);
+        juce::ColourGradient rl = grad (Colours::white, rx - 4.5f, 300.5f, Colour (0xff4f4f4f), rx + 19.0f, 300.5f, true);
         rl.addColour (0.5, Colour (0xffb8b8b8));
         g.setGradientFill (rl);
         g.fillEllipse (rx - 13.0f, 293.0f, 26.0f, 26.0f);
@@ -661,7 +667,7 @@ void VelvetTapeAudioProcessorEditor::buildBackground()
     // sombra y grosor de los carretes
     for (float rc : { 160.0f, 660.0f })
     {
-        juce::ColourGradient sh (Colours::black.withAlpha (0.65f), rc + 4.0f, 236.0f, Colours::transparentBlack, rc + 4.0f + 116.0f, 236.0f, true);
+        juce::ColourGradient sh = grad (Colours::black.withAlpha (0.65f), rc + 4.0f, 236.0f, Colours::transparentBlack, rc + 4.0f + 116.0f, 236.0f, true);
         sh.addColour (0.84, Colours::black.withAlpha (0.6f));
         g.setGradientFill (sh);
         g.fillEllipse (rc + 4.0f - 116.0f, 236.0f - 116.0f, 232.0f, 232.0f);
@@ -672,7 +678,7 @@ void VelvetTapeAudioProcessorEditor::buildBackground()
     // placa de identificación
     g.setColour (Colours::black.withAlpha (0.5f));
     g.fillRoundedRectangle (330.0f, 150.0f, 160.0f, 22.0f, 3.0f);
-    g.setGradientFill (juce::ColourGradient (Colour (0xfff6f1e2), 0.0f, 148.0f, Colour (0xffd9d2bf), 0.0f, 170.0f, false));
+    g.setGradientFill (grad (Colour (0xfff6f1e2), 0.0f, 148.0f, Colour (0xffd9d2bf), 0.0f, 170.0f, false));
     g.fillRoundedRectangle (330.0f, 148.0f, 160.0f, 22.0f, 3.0f);
     g.setColour (kOrange);
     g.fillRect (330.0f, 148.0f, 7.0f, 22.0f);
@@ -686,9 +692,9 @@ void VelvetTapeAudioProcessorEditor::buildPlates()
     g.addTransform (juce::AffineTransform::scale (2.0f));
 
     // sombras proyectadas sobre el chasis
-    g.setGradientFill (juce::ColourGradient (Colours::black.withAlpha (0.6f), 0.0f, 132.0f, Colours::transparentBlack, 0.0f, 148.0f, false));
+    g.setGradientFill (grad (Colours::black.withAlpha (0.6f), 0.0f, 132.0f, Colours::transparentBlack, 0.0f, 148.0f, false));
     g.fillRect (0, 132, kW, 16);
-    g.setGradientFill (juce::ColourGradient (Colours::black.withAlpha (0.6f), 0.0f, 338.0f, Colours::transparentBlack, 0.0f, 322.0f, false));
+    g.setGradientFill (grad (Colours::black.withAlpha (0.6f), 0.0f, 338.0f, Colours::transparentBlack, 0.0f, 322.0f, false));
     g.fillRect (0, 322, kW, 16);
 
     paintMetal (g, { 0, 0, kW, 132 });
